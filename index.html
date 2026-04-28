@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play Kings Corner</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --felt: #17624a;
+      --felt-deep: #0d3d30;
+      --ink: #182321;
+      --muted: #60716d;
+      --paper: #fffaf1;
+      --panel: #f5eddf;
+      --line: #d8c8ad;
+      --red: #b72730;
+      --black: #20262a;
+      --gold: #d6a642;
+      --blue: #28658e;
+      --shadow: 0 18px 48px rgba(4, 23, 18, .25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 16%, rgba(255, 255, 255, .12) 0 1px, transparent 1px 100%),
+        linear-gradient(135deg, var(--felt-deep), var(--felt) 52%, #103f31);
+      background-size: 18px 18px, auto;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+    }
+
+    .side {
+      padding: 22px;
+      background: var(--paper);
+      border-right: 1px solid rgba(15, 55, 43, .2);
+      box-shadow: 8px 0 28px rgba(0, 0, 0, .12);
+      overflow-y: auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: .76rem;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
+      line-height: .9;
+      letter-spacing: 0;
+    }
+
+    .status {
+      margin: 18px 0;
+      padding: 14px;
+      min-height: 72px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+      line-height: 1.42;
+      font-weight: 740;
+    }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+    }
+
+    .player-picker {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .player-picker span {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #eadcc4;
+    }
+
+    .segment {
+      min-height: 36px;
+      border: 0;
+      border-radius: 6px;
+      color: #574d3d;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .segment.active {
+      color: var(--ink);
+      background: #fffdf8;
+      box-shadow: 0 2px 8px rgba(87, 64, 29, .14);
+    }
+
+    .name-editor {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .name-editor span {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .name-row {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .name-row[hidden] {
+      display: none;
+    }
+
+    .name-row label {
+      color: #53625f;
+      font-size: .86rem;
+      font-weight: 850;
+    }
+
+    .name-row input {
+      width: 100%;
+      min-width: 0;
+      height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fffdf8;
+      font: inherit;
+      font-weight: 780;
+    }
+
+    .name-row input:focus {
+      outline: 2px solid rgba(40, 101, 142, .28);
+      border-color: var(--blue);
+    }
+
+    .button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--blue);
+      cursor: pointer;
+      font-weight: 850;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .18);
+    }
+
+    .button.secondary {
+      color: var(--ink);
+      background: #eadcc4;
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: .48;
+      box-shadow: none;
+    }
+
+    .scoreboard {
+      display: grid;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    .hint-card {
+      display: grid;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+    }
+
+    .hint-card h2 {
+      margin: 0;
+      font-size: .9rem;
+      letter-spacing: 0;
+    }
+
+    .hint-card p {
+      margin: 0;
+      color: #46524f;
+      line-height: 1.42;
+      font-size: .94rem;
+    }
+
+    .hint-card strong {
+      color: var(--ink);
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+    }
+
+    .player-row.active {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 2px rgba(214, 166, 66, .28);
+    }
+
+    .player-row strong {
+      min-width: 0;
+    }
+
+    .count {
+      min-width: 34px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: #e6f0ed;
+      text-align: center;
+      font-weight: 850;
+    }
+
+    details {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 12px;
+      font-weight: 850;
+    }
+
+    .rules {
+      padding: 0 12px 12px;
+      color: #4d5a57;
+      line-height: 1.43;
+      font-size: .92rem;
+    }
+
+    .rules ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .game {
+      min-width: 0;
+      padding: clamp(16px, 3vw, 36px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      color: #f3fff8;
+    }
+
+    .stock {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 8px;
+      background: rgba(1, 21, 15, .25);
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .table {
+      display: grid;
+      place-items: center;
+      min-height: 0;
+    }
+
+    .cross {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(88px, 150px));
+      grid-template-rows: repeat(3, minmax(116px, 150px));
+      gap: clamp(10px, 1.8vw, 16px);
+      width: min(560px, 100%);
+      aspect-ratio: 1;
+      padding: clamp(10px, 2vw, 18px);
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .06);
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(0, 0, 0, .14);
+    }
+
+    .pile {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      border: 2px dashed rgba(255, 255, 255, .26);
+      border-radius: 14px;
+      background: rgba(4, 32, 24, .2);
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+
+    .pile:hover,
+    .pile.target {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, .62);
+      background: rgba(255, 255, 255, .13);
+    }
+
+    .pile.selected {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 3px rgba(214, 166, 66, .35);
+    }
+
+    .pile::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 7px;
+      color: rgba(255, 255, 255, .72);
+      font-size: .64rem;
+      font-weight: 850;
+      text-align: center;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .pile[data-has-cards="true"]::after {
+      opacity: 0;
+    }
+
+    .north { grid-column: 2; grid-row: 1; }
+    .west { grid-column: 1; grid-row: 2; }
+    .center { grid-column: 2; grid-row: 2; cursor: default; }
+    .east { grid-column: 3; grid-row: 2; }
+    .south { grid-column: 2; grid-row: 3; }
+    .tl { grid-column: 1; grid-row: 1; }
+    .tr { grid-column: 3; grid-row: 1; }
+    .bl { grid-column: 1; grid-row: 3; }
+    .br { grid-column: 3; grid-row: 3; }
+
+    .card {
+      position: relative;
+      display: grid;
+      align-content: space-between;
+      width: clamp(52px, 8vw, 72px);
+      aspect-ratio: 5 / 7;
+      padding: 7px;
+      border: 1px solid #e6dccb;
+      border-radius: 8px;
+      color: var(--black);
+      background: linear-gradient(135deg, #fffefb, #f6ead8);
+      box-shadow: 0 7px 16px rgba(0, 0, 0, .25);
+      font-weight: 950;
+      user-select: none;
+    }
+
+    .pile .card {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: clamp(46px, 7vw, 62px);
+      transform: translateX(-50%);
+    }
+
+    .pile .card.pile-base {
+      z-index: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .pile .card.pile-top {
+      z-index: 3;
+      transform: translate(-50%, 36px);
+    }
+
+    .pile .card.pile-solo {
+      z-index: 2;
+      transform: translate(-50%, 18px);
+    }
+
+    .hidden-count {
+      position: absolute;
+      top: 50%;
+      right: 9px;
+      z-index: 4;
+      min-width: 26px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      color: #20302c;
+      background: #f4dba1;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
+      font-size: .75rem;
+      font-weight: 950;
+      transform: translateY(-50%);
+    }
+
+    .card.red {
+      color: var(--red);
+    }
+
+    .card.back {
+      border: 2px solid #fffaf1;
+      background:
+        linear-gradient(45deg, rgba(255,255,255,.18) 25%, transparent 25% 50%, rgba(255,255,255,.18) 50% 75%, transparent 75%),
+        #8b2630;
+      background-size: 10px 10px;
+    }
+
+    .rank {
+      font-size: 1.22rem;
+      line-height: .9;
+    }
+
+    .suit {
+      justify-self: center;
+      align-self: center;
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .mini {
+      justify-self: end;
+      transform: rotate(180deg);
+      font-size: .78rem;
+      line-height: .9;
+    }
+
+    .hand-area {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 12px;
+      background: rgba(2, 24, 17, .28);
+    }
+
+    .hand-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: #f3fff8;
+      font-weight: 850;
+    }
+
+    .hand {
+      display: flex;
+      gap: 8px;
+      min-height: 112px;
+      overflow-x: auto;
+      padding: 4px 4px 10px;
+    }
+
+    .hand .card {
+      flex: 0 0 auto;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .hand .card:hover,
+    .hand .card.selected {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, .3), 0 0 0 3px rgba(214, 166, 66, .72);
+    }
+
+    .empty-hand {
+      display: grid;
+      min-height: 94px;
+      place-items: center;
+      width: 100%;
+      color: rgba(255, 255, 255, .74);
+      border: 1px dashed rgba(255, 255, 255, .26);
+      border-radius: 8px;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 20;
+      max-width: min(520px, calc(100vw - 24px));
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: #271f0e;
+      background: #f4dba1;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, .25);
+      transform: translateX(-50%);
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -4px);
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        border-right: 0;
+        border-bottom: 1px solid rgba(15, 55, 43, .2);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .side,
+      .game {
+        padding: 16px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .cross {
+        grid-template-columns: repeat(3, minmax(76px, 1fr));
+        grid-template-rows: repeat(3, minmax(100px, 1fr));
+      }
+
+      .card {
+        width: 50px;
+      }
+
+      .suit {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="side">
+      <p class="eyebrow">Play</p>
+      <h1>Kings Corner</h1>
+
+      <div class="status" id="message">Draw a card to start your turn.</div>
+
+      <div class="player-picker" aria-label="Number of players">
+        <span>Players</span>
+        <div class="segments">
+          <button class="segment" type="button" data-player-count="2">2</button>
+          <button class="segment" type="button" data-player-count="3">3</button>
+          <button class="segment" type="button" data-player-count="4">4</button>
+        </div>
+      </div>
+
+      <section class="name-editor" aria-label="Player names">
+        <span>Names</span>
+        <div class="name-row" data-name-row="0">
+          <label for="name-0">You</label>
+          <input id="name-0" type="text" maxlength="14" data-player-name="0" autocomplete="off">
+        </div>
+        <div class="name-row" data-name-row="1">
+          <label for="name-1">Player 2</label>
+          <input id="name-1" type="text" maxlength="14" data-player-name="1" autocomplete="off">
+        </div>
+        <div class="name-row" data-name-row="2">
+          <label for="name-2">Player 3</label>
+          <input id="name-2" type="text" maxlength="14" data-player-name="2" autocomplete="off">
+        </div>
+        <div class="name-row" data-name-row="3">
+          <label for="name-3">Player 4</label>
+          <input id="name-3" type="text" maxlength="14" data-player-name="3" autocomplete="off">
+        </div>
+      </section>
+
+      <div class="controls">
+        <button class="button" id="drawBtn" type="button">Draw Card</button>
+        <button class="button secondary" id="endBtn" type="button">End Turn</button>
+        <button class="button secondary" id="newBtn" type="button">New Game</button>
+      </div>
+
+      <section class="scoreboard" id="players" aria-label="Players"></section>
+
+      <section class="hint-card" aria-label="Hint for new players">
+        <h2>Hint</h2>
+        <p id="helperHint">Draw a card first. Then look for a card that is one rank lower and the opposite color.</p>
+      </section>
+
+      <details>
+        <summary>Quick rules</summary>
+        <div class="rules">
+          <ul>
+            <li>Click one of your cards, then click a pile to play it.</li>
+            <li>Build downward and alternate colors.</li>
+            <li>Only Kings may start corner piles.</li>
+            <li>Click a non-empty pile, then another pile, to move the whole pile.</li>
+            <li>First player with no cards wins.</li>
+          </ul>
+        </div>
+      </details>
+    </aside>
+
+    <section class="game" aria-label="Kings Corner game">
+      <header class="topbar">
+        <div>
+          <strong id="turnLabel">Your turn</strong>
+          <div id="hint">Select a card after drawing.</div>
+        </div>
+        <div class="stock">
+          <span class="card back" aria-hidden="true"></span>
+          <span id="stockCount">0 cards</span>
+        </div>
+      </header>
+
+      <section class="table">
+        <div class="cross" id="tablePiles" aria-label="Card piles"></div>
+      </section>
+
+      <section class="hand-area" aria-label="Your hand">
+        <div class="hand-head">
+          <span>Your hand</span>
+          <span id="selectedLabel">Nothing selected</span>
+        </div>
+        <div class="hand" id="hand"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const suits = [
+      { symbol: "♥", name: "hearts", color: "red" },
+      { symbol: "♦", name: "diamonds", color: "red" },
+      { symbol: "♣", name: "clubs", color: "black" },
+      { symbol: "♠", name: "spades", color: "black" }
+    ];
+    const rankNames = { 1: "A", 11: "J", 12: "Q", 13: "K" };
+    const allPlayers = [
+      { id: "you", name: "You", defaultName: "You", hand: [], human: true },
+      { id: "p2", name: "Ava", defaultName: "Ava", hand: [], human: false },
+      { id: "p3", name: "Max", defaultName: "Max", hand: [], human: false },
+      { id: "p4", name: "Zoe", defaultName: "Zoe", hand: [], human: false }
+    ];
+    let playerCount = 2;
+    let players = allPlayers.slice(0, playerCount);
+    let nextStarterId = "you";
+    const pileTemplate = [
+      { id: "corner-nw", label: "King corner", className: "tl", corner: true },
+      { id: "foundation-n", label: "Foundation", className: "north", corner: false },
+      { id: "corner-ne", label: "King corner", className: "tr", corner: true },
+      { id: "foundation-w", label: "Foundation", className: "west", corner: false },
+      { id: "stock-space", label: "Stock", className: "center", stock: true },
+      { id: "foundation-e", label: "Foundation", className: "east", corner: false },
+      { id: "corner-sw", label: "King corner", className: "bl", corner: true },
+      { id: "foundation-s", label: "Foundation", className: "south", corner: false },
+      { id: "corner-se", label: "King corner", className: "br", corner: true }
+    ];
+
+    const state = {
+      deck: [],
+      piles: [],
+      turn: 0,
+      drew: false,
+      selected: null,
+      gameOver: false
+    };
+
+    const els = {
+      message: document.querySelector("#message"),
+      drawBtn: document.querySelector("#drawBtn"),
+      endBtn: document.querySelector("#endBtn"),
+      newBtn: document.querySelector("#newBtn"),
+      playerCountBtns: Array.from(document.querySelectorAll("[data-player-count]")),
+      nameInputs: Array.from(document.querySelectorAll("[data-player-name]")),
+      nameRows: Array.from(document.querySelectorAll("[data-name-row]")),
+      players: document.querySelector("#players"),
+      helperHint: document.querySelector("#helperHint"),
+      turnLabel: document.querySelector("#turnLabel"),
+      hint: document.querySelector("#hint"),
+      stockCount: document.querySelector("#stockCount"),
+      tablePiles: document.querySelector("#tablePiles"),
+      hand: document.querySelector("#hand"),
+      selectedLabel: document.querySelector("#selectedLabel"),
+      toast: document.querySelector("#toast")
+    };
+
+    function makeDeck() {
+      return suits.flatMap((suit) => {
+        return Array.from({ length: 13 }, (_, index) => {
+          const rank = index + 1;
+          return {
+            id: `${suit.name}-${rank}-${crypto.randomUUID()}`,
+            rank,
+            label: rankNames[rank] || String(rank),
+            suit: suit.symbol,
+            color: suit.color
+          };
+        });
+      });
+    }
+
+    function shuffle(deck) {
+      for (let i = deck.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function displayName(player) {
+      return player.name.trim() || player.defaultName;
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function turnName(player) {
+      const name = displayName(player);
+      if (player.human && name.toLowerCase() === "you") return "Your turn";
+      return `${name}${name.endsWith("s") ? "'" : "'s"} turn`;
+    }
+
+    function newGame() {
+      players = allPlayers.slice(0, playerCount);
+      state.deck = shuffle(makeDeck());
+      state.piles = pileTemplate
+        .filter((pile) => !pile.stock)
+        .map((pile) => ({ ...pile, cards: [] }));
+      allPlayers.forEach((player) => {
+        player.hand = [];
+      });
+      players.forEach((player) => {
+        player.hand = state.deck.splice(0, 7);
+      });
+      state.piles
+        .filter((pile) => !pile.corner)
+        .forEach((pile) => pile.cards.push(state.deck.shift()));
+      state.turn = Math.max(0, players.findIndex((player) => player.id === nextStarterId));
+      state.drew = false;
+      state.selected = null;
+      state.gameOver = false;
+      setMessage(players[state.turn].human ? "Draw a card to start your turn." : `${displayName(players[state.turn])} starts because they won last game.`);
+      render();
+      if (!players[state.turn].human) {
+        window.setTimeout(runBots, 650);
+      }
+    }
+
+    function cardName(card) {
+      return `${card.label}${card.suit}`;
+    }
+
+    function pileName(pile) {
+      if (pile.cards.length === 0) {
+        return pile.corner ? "an empty King corner" : "an empty foundation space";
+      }
+      return `${pile.label.toLowerCase()} showing ${cardName(pile.cards[pile.cards.length - 1])}`;
+    }
+
+    function isDescendingAlternating(card, target) {
+      return card.rank === target.rank - 1 && card.color !== target.color;
+    }
+
+    function canPlace(sequence, pile) {
+      if (!sequence.length) return false;
+      const first = sequence[0];
+      if (pile.cards.length === 0) {
+        return pile.corner ? first.rank === 13 : true;
+      }
+      if (pile.corner && pile.cards.length === 0) return first.rank === 13;
+      return isDescendingAlternating(first, pile.cards[pile.cards.length - 1]);
+    }
+
+    function getPile(id) {
+      return state.piles.find((pile) => pile.id === id);
+    }
+
+    function isHumanTurn() {
+      return players[state.turn].human && !state.gameOver;
+    }
+
+    function drawFor(player) {
+      if (state.deck.length > 0) {
+        player.hand.push(state.deck.shift());
+        return true;
+      }
+      return false;
+    }
+
+    function selectHandCard(index) {
+      if (!isHumanTurn() || !state.drew) {
+        notify("Draw first, then play cards.");
+        return;
+      }
+      state.selected = { type: "hand", index };
+      render();
+    }
+
+    function selectOrPlayPile(pileId) {
+      if (!isHumanTurn() || !state.drew) {
+        notify("Draw first, then use the table.");
+        return;
+      }
+      const pile = getPile(pileId);
+      if (!pile) return;
+
+      if (!state.selected) {
+        if (pile.cards.length === 0) {
+          notify("Select a card or a full pile first.");
+          return;
+        }
+        state.selected = { type: "pile", pileId };
+        render();
+        return;
+      }
+
+      if (state.selected.type === "hand") {
+        const card = players[0].hand[state.selected.index];
+        if (!card || !canPlace([card], pile)) {
+          notify("That card does not fit there.");
+          return;
+        }
+        pile.cards.push(card);
+        players[0].hand.splice(state.selected.index, 1);
+        state.selected = null;
+        setMessage(`Played ${cardName(card)}.`);
+        checkWinner();
+        render();
+        return;
+      }
+
+      if (state.selected.type === "pile") {
+        const source = getPile(state.selected.pileId);
+        if (!source || source.id === pile.id) {
+          state.selected = null;
+          render();
+          return;
+        }
+        if (!source.cards.length || !canPlace(source.cards, pile)) {
+          notify("That pile cannot move there.");
+          return;
+        }
+        pile.cards.push(...source.cards);
+        source.cards = [];
+        state.selected = null;
+        setMessage("Moved the full pile.");
+        render();
+      }
+    }
+
+    function playerDraw() {
+      if (!isHumanTurn()) return;
+      if (state.drew) {
+        notify("You already drew this turn.");
+        return;
+      }
+      const drewCard = drawFor(players[0]);
+      state.drew = true;
+      setMessage(drewCard ? "Your move. Play any legal cards, then end your turn." : "Stockpile is empty. Play if you can, then end your turn.");
+      render();
+    }
+
+    function endHumanTurn() {
+      if (!isHumanTurn()) return;
+      if (!state.drew) {
+        notify("Draw before ending your turn.");
+        return;
+      }
+      state.selected = null;
+      nextTurn();
+      runBots();
+    }
+
+    function nextTurn() {
+      state.turn = (state.turn + 1) % players.length;
+      state.drew = false;
+      render();
+    }
+
+    function runBots() {
+      if (state.gameOver) return;
+      if (players[state.turn].human) {
+        setMessage("Your turn. Draw a card.");
+        render();
+        return;
+      }
+
+      const player = players[state.turn];
+      drawFor(player);
+      let plays = 0;
+      let moved = true;
+      while (moved) {
+        moved = false;
+        for (let i = 0; i < player.hand.length; i += 1) {
+          const card = player.hand[i];
+          const target = bestPileFor([card]);
+          if (target) {
+            target.cards.push(card);
+            player.hand.splice(i, 1);
+            plays += 1;
+            moved = true;
+            break;
+          }
+        }
+      }
+
+      setMessage(`${displayName(player)} drew and made ${plays} play${plays === 1 ? "" : "s"}.`);
+      if (checkWinner()) {
+        render();
+        return;
+      }
+      nextTurn();
+      window.setTimeout(runBots, 550);
+    }
+
+    function bestPileFor(sequence) {
+      const legal = state.piles.filter((pile) => canPlace(sequence, pile));
+      if (!legal.length) return null;
+      const occupied = legal.find((pile) => pile.cards.length > 0);
+      return occupied || legal[0];
+    }
+
+    function handMoves() {
+      return players[0].hand.flatMap((card, index) => {
+        return state.piles
+          .filter((pile) => canPlace([card], pile))
+          .map((pile) => ({ card, index, pile }));
+      });
+    }
+
+    function pileMoves() {
+      return state.piles.flatMap((source) => {
+        if (source.cards.length === 0) return [];
+        return state.piles
+          .filter((target) => target.id !== source.id && canPlace(source.cards, target))
+          .map((target) => ({ source, target }));
+      });
+    }
+
+    function bestHint() {
+      if (state.gameOver) return "Start a new game when you want another round.";
+      if (!players[state.turn].human) return `${displayName(players[state.turn])} is playing. Watch how cards build downward in alternating colors.`;
+      if (!state.drew) return "Draw a card first. Every turn starts with one draw from the stockpile.";
+
+      if (state.selected?.type === "hand") {
+        const card = players[0].hand[state.selected.index];
+        if (!card) return "Pick another card from your hand.";
+        const targets = state.piles.filter((pile) => canPlace([card], pile));
+        if (!targets.length) return `${cardName(card)} has no legal spot right now. Pick another card or try moving a pile.`;
+        return `Play ${cardName(card)} on ${pileName(targets[0])}.`;
+      }
+
+      if (state.selected?.type === "pile") {
+        const source = getPile(state.selected.pileId);
+        if (!source || source.cards.length === 0) return "Pick a pile with cards in it.";
+        const targets = state.piles.filter((pile) => pile.id !== source.id && canPlace(source.cards, pile));
+        if (!targets.length) return "That pile cannot move anywhere right now. Press Escape or pick another card.";
+        return `Move the pile from ${pileName(source)} onto ${pileName(targets[0])}.`;
+      }
+
+      const kingMove = handMoves().find((move) => move.card.rank === 13 && move.pile.corner && move.pile.cards.length === 0);
+      if (kingMove) return `Play ${cardName(kingMove.card)} into ${pileName(kingMove.pile)}. Kings open corner piles.`;
+
+      const normalMove = handMoves().find((move) => move.pile.cards.length > 0);
+      if (normalMove) return `Play ${cardName(normalMove.card)} on ${pileName(normalMove.pile)} because it is one rank lower and the opposite color.`;
+
+      const emptyMove = handMoves().find((move) => move.pile.cards.length === 0);
+      if (emptyMove) return `Use ${pileName(emptyMove.pile)} for ${cardName(emptyMove.card)}. Empty foundation spaces can restart play.`;
+
+      const pileMove = pileMoves().find((move) => move.target.cards.length > 0) || pileMoves()[0];
+      if (pileMove) return `Try moving the pile from ${pileName(pileMove.source)} onto ${pileName(pileMove.target)}.`;
+
+      return "No legal moves are available. End your turn and let the next player go.";
+    }
+
+    function checkWinner() {
+      const winner = players.find((player) => player.hand.length === 0);
+      if (!winner) return false;
+      nextStarterId = winner.id;
+      state.gameOver = true;
+      state.selected = null;
+      setMessage(winner.human ? `${displayName(winner)} won! Start a new game when you want another round.` : `${displayName(winner)} wins. New game?`);
+      return true;
+    }
+
+    function renderCard(card, attrs = "", tag = "div", extraClass = "") {
+      return `
+        <${tag} class="card ${card.color === "red" ? "red" : ""} ${extraClass}" ${attrs} aria-label="${card.label} of ${card.suit}">
+          <span class="rank">${card.label}</span>
+          <span class="suit">${card.suit}</span>
+          <span class="mini">${card.label}</span>
+        </${tag}>
+      `;
+    }
+
+    function renderPileCards(cards) {
+      if (cards.length === 0) return "";
+      if (cards.length === 1) return renderCard(cards[0], "", "div", "pile-solo");
+
+      const baseCard = cards[0];
+      const topCard = cards[cards.length - 1];
+      const hiddenCards = cards.length - 2;
+      return `
+        ${renderCard(baseCard, "", "div", "pile-base")}
+        ${hiddenCards > 0 ? `<span class="hidden-count">+${hiddenCards}</span>` : ""}
+        ${renderCard(topCard, "", "div", "pile-top")}
+      `;
+    }
+
+    function renderPiles() {
+      els.tablePiles.innerHTML = pileTemplate.map((template) => {
+        if (template.stock) {
+          return `<div class="pile ${template.className} center" data-label="Stock"><span class="card back"></span></div>`;
+        }
+        const pile = getPile(template.id);
+        const selected = state.selected?.type === "pile" && state.selected.pileId === pile.id;
+        const canTarget = state.selected && canPlace(selectedSequence(), pile);
+        return `
+          <button class="pile ${template.className} ${selected ? "selected" : ""} ${canTarget ? "target" : ""}"
+            type="button"
+            data-pile="${pile.id}"
+            data-has-cards="${pile.cards.length > 0}"
+            data-label="${pile.label}">
+            ${renderPileCards(pile.cards)}
+          </button>
+        `;
+      }).join("");
+
+      els.tablePiles.querySelectorAll("[data-pile]").forEach((button) => {
+        button.addEventListener("click", () => selectOrPlayPile(button.dataset.pile));
+      });
+    }
+
+    function selectedSequence() {
+      if (!state.selected) return [];
+      if (state.selected.type === "hand") {
+        const card = players[0].hand[state.selected.index];
+        return card ? [card] : [];
+      }
+      const pile = getPile(state.selected.pileId);
+      return pile ? pile.cards : [];
+    }
+
+    function renderHand() {
+      if (players[0].hand.length === 0) {
+        els.hand.innerHTML = `<div class="empty-hand">No cards left</div>`;
+        return;
+      }
+      els.hand.innerHTML = players[0].hand.map((card, index) => {
+        const selected = state.selected?.type === "hand" && state.selected.index === index;
+        return renderCard(card, `type="button" data-card="${index}" class-flag="${selected ? "selected" : ""}"`, "button");
+      }).join("");
+      els.hand.querySelectorAll(".card").forEach((button) => {
+        if (button.getAttribute("class-flag") === "selected") button.classList.add("selected");
+        button.removeAttribute("class-flag");
+        button.addEventListener("click", () => selectHandCard(Number(button.dataset.card)));
+      });
+    }
+
+    function renderPlayers() {
+      els.players.innerHTML = players.map((player, index) => `
+        <div class="player-row ${index === state.turn && !state.gameOver ? "active" : ""}">
+          <strong>${escapeHtml(displayName(player))}</strong>
+          <span class="count">${player.hand.length}</span>
+        </div>
+      `).join("");
+      els.playerCountBtns.forEach((button) => {
+        button.classList.toggle("active", Number(button.dataset.playerCount) === playerCount);
+      });
+      renderNameControls();
+    }
+
+    function renderNameControls() {
+      els.nameRows.forEach((row) => {
+        const index = Number(row.dataset.nameRow);
+        row.hidden = index >= playerCount;
+      });
+      els.nameInputs.forEach((input) => {
+        const index = Number(input.dataset.playerName);
+        const player = allPlayers[index];
+        input.disabled = index >= playerCount;
+        if (document.activeElement !== input && input.value !== player.name) {
+          input.value = player.name;
+        }
+      });
+    }
+
+    function render() {
+      renderPiles();
+      renderHand();
+      renderPlayers();
+      const current = players[state.turn];
+      els.turnLabel.textContent = state.gameOver ? "Game over" : turnName(current);
+      els.hint.textContent = state.gameOver
+        ? "Start a new game to play again."
+        : current.human
+          ? (state.drew ? "Play cards, move piles, or end your turn." : "Draw one card to begin.")
+          : "Computer player is thinking.";
+      els.stockCount.textContent = `${state.deck.length} card${state.deck.length === 1 ? "" : "s"}`;
+      els.selectedLabel.textContent = selectedText();
+      els.helperHint.innerHTML = bestHint().replace(/^([^.]*)/, "<strong>$1</strong>");
+      els.drawBtn.disabled = !isHumanTurn() || state.drew;
+      els.endBtn.disabled = !isHumanTurn() || !state.drew;
+    }
+
+    function selectedText() {
+      if (!state.selected) return "Nothing selected";
+      if (state.selected.type === "hand") {
+        const card = players[0].hand[state.selected.index];
+        return card ? `Selected ${cardName(card)}` : "Nothing selected";
+      }
+      const pile = getPile(state.selected.pileId);
+      return pile ? `Selected pile (${pile.cards.length})` : "Nothing selected";
+    }
+
+    function setMessage(text) {
+      els.message.textContent = text;
+    }
+
+    let toastTimer;
+    function notify(text) {
+      els.toast.textContent = text;
+      els.toast.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    els.drawBtn.addEventListener("click", playerDraw);
+    els.endBtn.addEventListener("click", endHumanTurn);
+    els.newBtn.addEventListener("click", newGame);
+    els.playerCountBtns.forEach((button) => {
+      button.addEventListener("click", () => {
+        playerCount = Number(button.dataset.playerCount);
+        if (!allPlayers.slice(0, playerCount).some((player) => player.id === nextStarterId)) {
+          nextStarterId = "you";
+        }
+        newGame();
+      });
+    });
+    els.nameInputs.forEach((input) => {
+      input.addEventListener("input", () => {
+        const index = Number(input.dataset.playerName);
+        allPlayers[index].name = input.value.slice(0, 14);
+        render();
+      });
+    });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        state.selected = null;
+        render();
+      }
+    });
+
+    newGame();
+  </script>
+</body>
+</html>
